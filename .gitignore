@@ -1,0 +1,137 @@
+# ===================================================================
+# .gitignore — keep secrets, credentials and private data out of this
+# PUBLIC repo. Anything committed here is visible to everyone, and stays
+# in git history even after deletion.
+# ===================================================================
+
+# ── Secrets & environment variables ─────────────────────────────────
+.env
+.env.*
+!.env.example
+*.env
+.envrc
+secrets.*
+*secret*
+*.secret
+.secrets/
+
+# ── Tokens (Instagram / Meta / GitHub) ──────────────────────────────
+# Store tokens as GitHub Actions secrets, never in files.
+*token*.txt
+*token*.json
+ig_token*
+meta_app*
+.netrc
+
+# ── Private keys & certificates ─────────────────────────────────────
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.ppk
+
+# ── Cloud credentials (GCP / AWS) ───────────────────────────────────
+credentials.json
+credentials*.json
+client_secret*.json
+service-account*.json
+*-sa.json
+gcp-key*.json
+application_default_credentials.json
+.gcloud/
+.aws/
+aws_credentials*
+*.boto
+.boto
+
+# ── Database connection details (MySQL / ClickHouse / RDS) ──────────
+*.my.cnf
+.my.cnf
+my.cnf
+.mylogin.cnf
+clickhouse-client*.xml
+*.sql
+*.sql.gz
+*.dump
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Genomic / patient data (never belongs in a website repo) ────────
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.vcf.gz.csi
+*.bcf
+*.bcf.csi
+*.bam
+*.bam.bai
+*.bai
+*.cram
+*.crai
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.sam
+*.gvcf
+*.g.vcf.gz
+*.bed
+*.bim
+*.fam
+*.pgen
+*.pvar
+*.psam
+*.kin
+*.kin0
+*.mt/
+*.ht/
+*.h5ad
+*.h5
+*.parquet
+*.xlsx
+*.xls
+*.tsv
+*.csv
+samples/
+patients/
+raw_data/
+
+# ── Notebooks & local analysis leftovers ────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+__pycache__/
+*.py[cod]
+.Rhistory
+.RData
+.Rproj.user/
+
+# ── Claude Code local settings ──────────────────────────────────────
+.claude/settings.local.json
+
+# ── Editor / OS clutter ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+Zone.Identifier
+*:Zone.Identifier
+
+# ── Logs & temp ─────────────────────────────────────────────────────
+*.log
+logs/
+tmp/
+*.tmp
+*.bak
+node_modules/
