@@ -50,54 +50,78 @@
       --teal: #2baa8c;
       --teal-dark: #1e8a72;
       --teal-light: #4ec9aa;
+      --wa: #25d366;
+      --wa-dark: #128c4a;
       --bg: #ffffff;
       --bg2: #f4fafd;
       --bg3: #e8f4f0;
       --text: #1a2a3a;
-      --muted: #6b8fa8;
+      --muted: #5f7f96;
       --border: rgba(26,115,232,0.13);
       --gradient: linear-gradient(135deg, var(--blue), var(--teal));
+      --ig-gradient: linear-gradient(135deg, #e1306c, #833ab4, #405de6);
+      --shadow-sm: 0 2px 12px rgba(26,115,232,0.06);
+      --shadow-md: 0 16px 40px rgba(26,115,232,0.12);
       --font: 'Nunito', sans-serif;
       --mono: 'Space Mono', monospace;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
 
     body {
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* NAV */
+    ::selection { background: rgba(43,170,140,0.25); }
+
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--blue-light);
+      outline-offset: 3px;
+      border-radius: 12px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 2.5rem;
+    }
+
+    .icon { width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+
+    /* ── NAV ─────────────────────────────────────────── */
     nav {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 100;
-      padding: 1rem 2.5rem;
+      padding: 0.7rem 2.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255,255,255,0.92);
+      gap: 1rem;
+      background: rgba(255,255,255,0.85);
       backdrop-filter: blur(16px);
-      border-bottom: 1.5px solid var(--border);
-      box-shadow: 0 2px 20px rgba(26,115,232,0.07);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1.5px solid transparent;
+      transition: padding 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+    nav.scrolled {
+      padding: 0.35rem 2.5rem;
+      border-bottom-color: var(--border);
+      box-shadow: 0 4px 24px rgba(26,115,232,0.08);
     }
 
-    .nav-logo {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      text-decoration: none;
-    }
-
-    .nav-logo img { height: 70px; width: auto; display: block; }
+    .nav-logo { display: flex; align-items: center; text-decoration: none; }
+    .nav-logo img { height: 64px; width: auto; display: block; transition: height 0.3s; }
+    nav.scrolled .nav-logo img { height: 52px; }
 
     .nav-links {
       display: flex;
-      gap: 2rem;
+      gap: 0.4rem;
       list-style: none;
     }
     .nav-links a {
@@ -105,180 +129,268 @@
       text-decoration: none;
       font-weight: 700;
       font-size: 0.9rem;
-      transition: color 0.2s;
+      padding: 0.45rem 0.95rem;
+      border-radius: 50px;
+      transition: color 0.2s, background 0.2s;
     }
-    .nav-links a:hover { color: var(--blue); }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); background: rgba(26,115,232,0.07); }
 
-    .nav-ig {
-      background: var(--gradient);
+    .nav-cta { display: flex; align-items: center; gap: 0.5rem; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
       color: white;
-      padding: 0.5rem 1.3rem;
+      padding: 0.55rem 1.15rem;
       border-radius: 50px;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-decoration: none;
-      transition: opacity 0.2s, transform 0.2s;
-      box-shadow: 0 4px 16px rgba(26,115,232,0.25);
+      transition: transform 0.2s, box-shadow 0.2s;
     }
-    .nav-ig:hover { opacity: 0.88; transform: translateY(-1px); }
+    .nav-pill .icon { width: 15px; height: 15px; }
+    .nav-pill:hover { transform: translateY(-1px); }
+    .nav-pill.ig { background: var(--gradient); box-shadow: 0 4px 16px rgba(26,115,232,0.25); }
+    .nav-pill.wa { background: var(--wa); box-shadow: 0 4px 16px rgba(37,211,102,0.28); }
 
-    /* HERO */
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: 0;
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .nav-toggle span {
+      display: block;
+      width: 22px; height: 2.5px;
+      margin: 4px auto;
+      background: currentColor;
+      border-radius: 2px;
+      transition: transform 0.25s, opacity 0.25s;
+    }
+    nav.open .nav-toggle span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    nav.open .nav-toggle span:nth-child(2) { opacity: 0; }
+    nav.open .nav-toggle span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* ── HERO ────────────────────────────────────────── */
     .hero {
       min-height: 100vh;
       display: flex;
       align-items: center;
       position: relative;
       overflow: hidden;
-      padding-top: 80px;
+      padding: 110px 0 70px;
+      background:
+        radial-gradient(ellipse 60% 50% at 85% 40%, rgba(43,170,140,0.10), transparent 70%),
+        radial-gradient(ellipse 50% 45% at 10% 15%, rgba(26,115,232,0.08), transparent 70%),
+        var(--bg);
+    }
+
+    /* Faint dot grid, fading out toward the edges */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(26,115,232,0.13) 1px, transparent 1px);
+      background-size: 26px 26px;
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 30%, transparent 80%);
+              mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 30%, transparent 80%);
+      pointer-events: none;
     }
 
     #genome-canvas {
       position: absolute;
-      right: -4%;
+      right: -6%;
       top: 50%;
       transform: translateY(-50%);
       pointer-events: none;
       z-index: 0;
-      opacity: 0.2;
+      opacity: 0.26;
     }
 
-    .hero .container { position: relative; z-index: 1; }
-
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 0 2.5rem;
-    }
+    .hero .container { position: relative; z-index: 1; width: 100%; }
 
     .hero-tag {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      background: rgba(26,115,232,0.08);
+      gap: 0.55rem;
+      background: rgba(255,255,255,0.8);
       border: 1px solid rgba(26,115,232,0.2);
       border-radius: 50px;
-      padding: 0.35rem 1rem;
+      padding: 0.4rem 1rem 0.4rem 0.5rem;
       font-family: var(--mono);
       font-size: 0.72rem;
       color: var(--blue);
       letter-spacing: 0.08em;
       text-transform: uppercase;
       margin-bottom: 1.8rem;
+      box-shadow: var(--shadow-sm);
       opacity: 0;
       animation: fadeUp 0.6s 0.1s ease forwards;
+    }
+    .hero-tag .dot {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
     }
 
     .hero-title {
       font-size: clamp(2.8rem, 6.5vw, 5.5rem);
       font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      margin-bottom: 1.2rem;
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+      margin-bottom: 1.4rem;
       opacity: 0;
       animation: fadeUp 0.7s 0.25s ease forwards;
-      max-width: 640px;
+      max-width: 680px;
     }
 
-    .hero-title .highlight {
+    .hero-title .highlight, .hl {
       background: var(--gradient);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
 
-    .hero-tagline {
-      font-size: 1.1rem;
-      color: var(--teal-dark);
-      font-weight: 700;
-      font-style: italic;
-      margin-bottom: 1.2rem;
-      opacity: 0;
-      animation: fadeUp 0.7s 0.38s ease forwards;
-    }
-
     .hero-desc {
-      font-size: 1rem;
+      font-size: 1.08rem;
       line-height: 1.8;
       color: var(--muted);
-      max-width: 500px;
-      margin-bottom: 2.5rem;
+      max-width: 520px;
+      margin-bottom: 2.3rem;
       opacity: 0;
-      animation: fadeUp 0.7s 0.5s ease forwards;
+      animation: fadeUp 0.7s 0.45s ease forwards;
     }
+    .hero-desc strong { color: var(--text); }
 
     .hero-actions {
       display: flex;
-      gap: 1rem;
+      gap: 0.9rem;
       flex-wrap: wrap;
       opacity: 0;
-      animation: fadeUp 0.7s 0.62s ease forwards;
+      animation: fadeUp 0.7s 0.6s ease forwards;
     }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 2.8rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.75s ease forwards;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.4rem 0.9rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* DNA bases ticker along the bottom of the hero */
+    .base-strip {
+      position: absolute;
+      left: 0; right: 0; bottom: 1.4rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.5em;
+      color: rgba(26,115,232,0.18);
+      white-space: nowrap;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+              mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+    }
+    .base-strip span { display: inline-block; animation: slide 60s linear infinite; }
+
+    /* ── BUTTONS ─────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.9rem 1.9rem;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
 
     .btn-primary {
       background: var(--gradient);
       color: white;
-      padding: 0.85rem 2rem;
-      border-radius: 50px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      text-decoration: none;
       box-shadow: 0 6px 24px rgba(26,115,232,0.28);
-      transition: transform 0.2s, box-shadow 0.2s;
-      display: inline-block;
     }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 32px rgba(26,115,232,0.38);
-    }
+    .btn-primary:hover { box-shadow: 0 12px 32px rgba(26,115,232,0.38); }
 
     .btn-outline {
       background: white;
       color: var(--blue);
-      padding: 0.85rem 2rem;
-      border-radius: 50px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      text-decoration: none;
       border: 2px solid var(--blue);
-      transition: background 0.2s, color 0.2s;
+      padding: calc(0.9rem - 2px) calc(1.9rem - 2px);
     }
     .btn-outline:hover { background: var(--blue); color: white; }
 
-    /* ABOUT */
-    .about-section {
-      padding: 5.5rem 0;
-      background: white;
+    .btn-wa {
+      background: var(--wa);
+      color: white;
+      box-shadow: 0 6px 24px rgba(37,211,102,0.3);
     }
+    .btn-wa:hover { background: #1fbe5b; box-shadow: 0 12px 32px rgba(37,211,102,0.4); }
 
-    .about-inner {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      align-items: center;
+    .btn-ig {
+      background: var(--ig-gradient);
+      color: white;
+      box-shadow: 0 6px 24px rgba(225,48,108,0.3);
     }
+    .btn-ig:hover { box-shadow: 0 12px 32px rgba(225,48,108,0.4); }
+
+    /* ── SECTION COMMON ──────────────────────────────── */
+    section { position: relative; }
 
     .section-label {
+      display: inline-block;
       font-family: var(--mono);
       font-size: 0.72rem;
       color: var(--teal);
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.7rem;
     }
 
     .section-title {
-      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-size: clamp(1.9rem, 3.6vw, 2.8rem);
       font-weight: 900;
       letter-spacing: -0.03em;
       line-height: 1.1;
       margin-bottom: 1rem;
     }
 
-    .hl {
-      background: var(--gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .section-header { text-align: center; margin-bottom: 3.2rem; }
+    .section-sub { color: var(--muted); font-size: 1.02rem; max-width: 520px; margin: 0 auto; line-height: 1.7; }
+
+    /* ── ABOUT ───────────────────────────────────────── */
+    .about-section { padding: 6.5rem 0; background: white; }
+
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 4.5rem;
+      align-items: center;
     }
 
     .bilingual-badge {
@@ -291,7 +403,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--teal-dark);
-      margin-bottom: 1rem;
+      margin-bottom: 1.2rem;
     }
 
     .about-text p {
@@ -300,120 +412,185 @@
       color: var(--muted);
       margin-bottom: 1rem;
     }
-
     .about-text strong { color: var(--text); }
+    .about-text p[lang="id"] {
+      border-left: 3px solid var(--teal-light);
+      padding-left: 1rem;
+      font-style: italic;
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin: 1.8rem 0 2rem;
+    }
+    .pillar {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+    }
+    .pillar b { display: block; font-size: 0.9rem; font-weight: 800; margin: 0.35rem 0 0.2rem; }
+    .pillar small { font-size: 0.78rem; color: var(--muted); line-height: 1.5; display: block; }
 
     .about-visual {
+      position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
+      aspect-ratio: 1;
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 65%),
+        linear-gradient(135deg, #eaf4fd, #e4f5f0);
+      border: 1.5px solid rgba(43,170,140,0.18);
+      box-shadow: var(--shadow-md);
     }
+    .about-visual canvas { max-width: 82%; height: auto; }
+    .float-label {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.45rem 0.75rem;
+      box-shadow: var(--shadow-sm);
+      animation: bob 5s ease-in-out infinite;
+    }
+    .float-label.a { top: 9%; left: -5%; color: var(--blue); }
+    .float-label.b { bottom: 12%; right: -5%; color: var(--teal-dark); animation-delay: -2.5s; }
 
-    /* TOPICS */
-    .topics-section {
-      padding: 5.5rem 0;
-      background: var(--bg2);
-    }
-
-    .section-header {
-      text-align: center;
-      margin-bottom: 3rem;
-    }
+    /* ── TOPICS ──────────────────────────────────────── */
+    .topics-section { padding: 6.5rem 0; background: var(--bg2); }
 
     .topics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.4rem;
     }
 
     .topic-card {
+      position: relative;
       background: white;
-      border-radius: 16px;
+      border-radius: 20px;
       padding: 2rem;
       border: 1.5px solid var(--border);
+      overflow: hidden;
       transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
     }
-
-    .topic-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 40px rgba(26,115,232,0.12);
-      border-color: var(--blue);
+    /* Gradient bar that grows in on hover */
+    .topic-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--gradient);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s ease;
     }
-    .topic-card:nth-child(even):hover { border-color: var(--teal); }
+    .topic-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(26,115,232,0.25);
+    }
+    .topic-card:hover::before { transform: scaleX(1); }
+
+    .topic-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+    }
 
     .topic-icon {
-      width: 48px; height: 48px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(26,115,232,0.1), rgba(43,170,140,0.1));
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(26,115,232,0.1), rgba(43,170,140,0.12));
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
-      margin-bottom: 1rem;
+      font-size: 1.55rem;
+      transition: transform 0.3s;
+    }
+    .topic-card:hover .topic-icon { transform: rotate(-8deg) scale(1.06); }
+
+    .topic-num {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: rgba(26,115,232,0.25);
     }
 
-    .topic-name {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-bottom: 0.5rem;
-      color: var(--text);
-    }
-
-    .topic-desc {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.7;
-    }
+    .topic-name { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text); }
+    .topic-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
 
     .topic-tag {
       display: inline-block;
-      margin-top: 1rem;
-      font-size: 0.72rem;
-      font-weight: 700;
+      margin-top: 1.1rem;
+      font-size: 0.7rem;
+      font-weight: 800;
       color: var(--blue);
       background: rgba(26,115,232,0.08);
-      padding: 0.2rem 0.7rem;
+      padding: 0.25rem 0.75rem;
       border-radius: 50px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
     }
+    .topic-card:nth-child(even) .topic-tag { color: var(--teal-dark); background: rgba(43,170,140,0.1); }
 
-    .topic-card:nth-child(even) .topic-tag { color: var(--teal); background: rgba(43,170,140,0.1); }
+    /* ── COMMUNITY (Instagram + WhatsApp) ────────────── */
+    .community-section { padding: 6.5rem 0; background: white; }
 
-    /* INSTAGRAM CTA */
-    .ig-section { padding: 5.5rem 0; background: white; }
-
-    .ig-inner {
-      border-radius: 24px;
-      background: linear-gradient(135deg, #eaf4fd, #e4f5f0);
-      border: 2px solid rgba(43,170,140,0.2);
-      padding: 4rem 3rem;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
+    .community-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
     }
 
-    .ig-genome-deco {
+    .channel-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      padding: 2.6rem 2.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .channel-card:hover { transform: translateY(-4px); }
+    .channel-card.ig {
+      background: linear-gradient(135deg, #eaf4fd, #f3ecfb);
+      border: 2px solid rgba(131,58,180,0.14);
+    }
+    .channel-card.ig:hover { box-shadow: 0 18px 44px rgba(131,58,180,0.14); }
+    .channel-card.wa {
+      background: linear-gradient(135deg, #e4f5f0, #e7faee);
+      border: 2px solid rgba(37,211,102,0.22);
+    }
+    .channel-card.wa:hover { box-shadow: 0 18px 44px rgba(37,211,102,0.16); }
+
+    .channel-deco {
       position: absolute;
-      right: -60px; bottom: -60px;
-      opacity: 0.1;
+      right: -70px; bottom: -70px;
+      opacity: 0.12;
       pointer-events: none;
     }
 
-    .ig-inner h2 {
-      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      margin-bottom: 0.75rem;
+    .channel-icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: white;
+      margin-bottom: 1.4rem;
     }
-
-    .ig-inner p {
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.7;
-      max-width: 500px;
-      margin: 0 auto 2rem;
-    }
+    .channel-icon .icon { width: 28px; height: 28px; }
+    .ig .channel-icon { background: var(--ig-gradient); box-shadow: 0 8px 20px rgba(225,48,108,0.3); }
+    .wa .channel-icon { background: var(--wa); box-shadow: 0 8px 20px rgba(37,211,102,0.3); }
 
     .handle-tag {
       display: inline-flex;
@@ -421,69 +598,232 @@
       gap: 0.4rem;
       background: white;
       border-radius: 50px;
-      padding: 0.3rem 1rem;
+      padding: 0.25rem 0.85rem;
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       color: var(--blue-dark);
       font-weight: 700;
-      margin-bottom: 1.5rem;
+      margin-bottom: 0.9rem;
       border: 1px solid var(--border);
     }
+    .wa .handle-tag { color: var(--wa-dark); border-color: rgba(37,211,102,0.25); }
 
-    .btn-ig {
-      display: inline-flex;
+    .channel-card h3 {
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.7rem;
+    }
+    .channel-card p {
+      color: var(--muted);
+      font-size: 0.97rem;
+      line-height: 1.7;
+      margin-bottom: 1.6rem;
+      max-width: 420px;
+    }
+    .channel-card ul {
+      list-style: none;
+      margin: -0.4rem 0 1.8rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .channel-card li {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
       align-items: center;
-      gap: 0.6rem;
-      background: linear-gradient(135deg, #e1306c, #833ab4, #405de6);
-      color: white;
-      padding: 0.9rem 2.2rem;
-      border-radius: 50px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      text-decoration: none;
-      box-shadow: 0 6px 24px rgba(225,48,108,0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
+      gap: 0.5rem;
     }
-    .btn-ig:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 32px rgba(225,48,108,0.4);
+    .channel-card li::before {
+      content: "✓";
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      color: white;
+      flex-shrink: 0;
+    }
+    .ig li::before { background: linear-gradient(135deg, #e1306c, #833ab4); }
+    .wa li::before { background: var(--wa); }
+    .channel-card .btn { margin-top: auto; position: relative; z-index: 1; }
+
+    /* ── FLOATING WHATSAPP BUTTON ────────────────────── */
+    .wa-float {
+      position: fixed;
+      right: 1.4rem; bottom: 1.4rem;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--wa);
+      color: white;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.8rem;
+      border-radius: 50px;
+      box-shadow: 0 10px 30px rgba(37,211,102,0.4);
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s, padding 0.3s;
+    }
+    .wa-float.show { opacity: 1; transform: none; pointer-events: auto; }
+    .wa-float .icon { width: 26px; height: 26px; }
+    .wa-float .label { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.3s; }
+    .wa-float:hover { padding-right: 1.2rem; }
+    .wa-float:hover .label { max-width: 160px; }
+    .wa-float::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 2px solid var(--wa);
+      animation: ping 2.4s ease-out infinite;
+      pointer-events: none;
     }
 
-    /* FOOTER */
+    /* ── FOOTER ──────────────────────────────────────── */
     footer {
       background: var(--text);
       color: rgba(255,255,255,0.7);
-      padding: 2.5rem 0;
+      padding: 3.5rem 0 2rem;
+      position: relative;
+    }
+    footer::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gradient);
     }
 
-    footer .container {
+    .footer-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-brand { max-width: 320px; }
+    .footer-logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; font-weight: 900; margin-bottom: 0.6rem; }
+    .footer-brand p { font-size: 0.88rem; line-height: 1.7; }
+
+    .footer-nav { display: flex; gap: 3rem; flex-wrap: wrap; }
+    .footer-nav h4 {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 0.8rem;
+      font-weight: 400;
+    }
+    .footer-nav ul { list-style: none; display: grid; gap: 0.5rem; }
+    .footer-nav a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: color 0.2s;
+    }
+    .footer-nav a:hover { color: var(--teal-light); }
+    .footer-nav .icon { width: 15px; height: 15px; }
+
+    .footer-bottom {
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      opacity: 0.55;
     }
 
-    .footer-logo { display: flex; align-items: center; gap: 0.5rem; }
-    .footer-copy { font-family: var(--mono); font-size: 0.72rem; opacity: 0.6; }
-
-    /* Scroll reveal (hidden only when JS runs, so content stays visible without it) */
+    /* ── Scroll reveal (hidden only when JS runs, so content stays visible without it) ── */
     .js .reveal {
       opacity: 0;
       transform: translateY(28px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
+      transition: opacity 0.7s ease, transform 0.7s ease;
     }
     .js .reveal.visible { opacity: 1; transform: none; }
+    .js .reveal-stagger > * {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .js .reveal-stagger.visible > * { opacity: 1; transform: none; }
+    .js .reveal-stagger.visible > *:nth-child(2) { transition-delay: 0.08s; }
+    .js .reveal-stagger.visible > *:nth-child(3) { transition-delay: 0.16s; }
+    .js .reveal-stagger.visible > *:nth-child(4) { transition-delay: 0.24s; }
+    .js .reveal-stagger.visible > *:nth-child(5) { transition-delay: 0.32s; }
+    .js .reveal-stagger.visible > *:nth-child(6) { transition-delay: 0.40s; }
 
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(20px); }
       to   { opacity: 1; transform: translateY(0); }
     }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    @keyframes slide {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes ping {
+      0%   { transform: scale(1);   opacity: 0.7; }
+      80%, 100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 960px) {
+      .nav-pill .txt { display: none; }
+      .nav-pill { padding: 0.6rem; }
+      .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .about-visual { max-width: 380px; margin: 0 auto; width: 100%; }
+      .community-grid { grid-template-columns: 1fr; }
+    }
 
     @media (max-width: 768px) {
-      .about-inner { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-      #genome-canvas { right: -30%; opacity: 0.1; }
+      .container { padding: 0 1.4rem; }
+      nav, nav.scrolled { padding: 0.45rem 1.2rem; }
+      .nav-logo img, nav.scrolled .nav-logo img { height: 50px; }
+      .nav-toggle { display: block; }
+      .nav-links {
+        position: absolute;
+        top: 100%; left: 0; right: 0;
+        flex-direction: column;
+        gap: 0.2rem;
+        padding: 0.8rem 1.2rem 1.2rem;
+        background: rgba(255,255,255,0.97);
+        border-bottom: 1.5px solid var(--border);
+        box-shadow: 0 16px 30px rgba(26,115,232,0.1);
+        transform: translateY(-8px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s, transform 0.25s;
+      }
+      nav.open .nav-links { opacity: 1; transform: none; pointer-events: auto; }
+      .nav-links a { display: block; padding: 0.75rem 1rem; font-size: 1rem; }
+      .hero { padding-top: 100px; }
+      #genome-canvas { right: -45%; opacity: 0.12; }
+      .hero-actions .btn { flex: 1 1 100%; }
+      .pillars { grid-template-columns: 1fr; }
+      .float-label.a { left: 2%; }
+      .float-label.b { right: 2%; }
+      .channel-card { padding: 2rem 1.6rem; }
+      .channel-card .btn { width: 100%; }
+      .about-section, .topics-section, .community-section { padding: 4.5rem 0; }
     }
 
     /* Respect users who prefer less motion */
@@ -492,6 +832,7 @@
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -499,55 +840,86 @@
 </head>
 <body>
 
+<!-- Reusable brand icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ig" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
+</svg>
+
 <!-- NAV -->
-<nav>
-   <a href="#" class="nav-logo">
-  <img src="logo_genomictalks.jpg" alt="GenomicTalks Logo" width="108" height="70" fetchpriority="high">
-</a>
-  <ul class="nav-links">
+<nav id="nav">
+  <a href="#" class="nav-logo" aria-label="GenomicTalks home">
+    <img src="logo_genomictalks.jpg" alt="GenomicTalks Logo" width="99" height="64" fetchpriority="high">
+  </a>
+  <ul class="nav-links" id="nav-links">
     <li><a href="#about">About</a></li>
     <li><a href="#topics">Topics</a></li>
-    <li><a href="#posts">Posts</a></li>
+    <li><a href="#community">Community</a></li>
   </ul>
-  <a href="https://instagram.com/genomictalks" target="_blank" rel="noopener noreferrer" class="nav-ig">📸 @genomictalks</a>
+  <div class="nav-cta">
+    <a href="https://whatsapp.com/channel/0029VbCMcSiFHWq4MvH1ys1F" target="_blank" rel="noopener noreferrer" class="nav-pill wa" aria-label="WhatsApp Channel">
+      <svg class="icon"><use href="#i-wa"/></svg><span class="txt">Channel</span>
+    </a>
+    <a href="https://instagram.com/genomictalks" target="_blank" rel="noopener noreferrer" class="nav-pill ig" aria-label="Instagram @genomictalks">
+      <svg class="icon"><use href="#i-ig"/></svg><span class="txt">@genomictalks</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </nav>
 
 <!-- HERO -->
 <section class="hero">
   <canvas id="genome-canvas" aria-hidden="true"></canvas>
   <div class="container">
-    <div class="hero-tag">🧬 Educational Genomics Platform</div>
+    <div class="hero-tag"><span class="dot">🧬</span> Educational Genomics Platform</div>
     <h1 class="hero-title">
       Decoding<br>
       <span class="highlight">Genomes,</span><br>
       Shaping Health
     </h1>
-    <p class="hero-tagline">"Decoding Genomes, Shaping Health"</p>
     <p class="hero-desc">
       An educational platform focused on the development of <strong>Genomics</strong> and its applications in <strong>healthcare</strong> — insights into genome mapping, precision medicine, and the latest research trends.
     </p>
     <div class="hero-actions">
-      <a href="#topics" class="btn-primary">Explore Topics</a>
-      <a href="https://instagram.com/genomictalks" target="_blank" rel="noopener noreferrer" class="btn-outline">Follow on Instagram</a>
+      <a href="#topics" class="btn btn-primary">Explore Topics →</a>
+      <a href="https://whatsapp.com/channel/0029VbCMcSiFHWq4MvH1ys1F" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
+        <svg class="icon"><use href="#i-wa"/></svg> Join WhatsApp Channel
+      </a>
+    </div>
+    <div class="hero-chips" aria-label="Highlights">
+      <span class="chip">🇮🇩 🇬🇧 Bilingual</span>
+      <span class="chip">🔬 Evidence-based</span>
+      <span class="chip">💊 Pharmacogenomics</span>
+      <span class="chip">🧪 Precision Medicine</span>
     </div>
   </div>
+  <div class="base-strip" aria-hidden="true"><span id="base-strip"></span></div>
 </section>
 
 <!-- ABOUT -->
 <section class="about-section" id="about">
   <div class="container">
-    <div class="about-inner reveal">
-      <div class="about-text">
+    <div class="about-inner">
+      <div class="about-text reveal">
         <div class="section-label">// Who we are</div>
         <h2 class="section-title">About <span class="hl">GenomicTalks</span></h2>
         <div class="bilingual-badge">🇮🇩 🇬🇧 Bilingual Content</div>
         <p><strong>GenomicTalks</strong> is an educational platform that focuses on the development of <strong>Genomics</strong> and its applications in <strong>healthcare</strong>.</p>
         <p>We bring you insights into genome mapping, precision medicine, and the latest research trends — with an informative, accurate, and relevant approach.</p>
         <p lang="id">GenomicTalks adalah platform edukasi yang berfokus pada perkembangan <strong>ilmu genomik</strong> dan penerapannya dalam <strong>bidang kesehatan</strong>.</p>
-        <a href="https://instagram.com/genomictalks" target="_blank" rel="noopener noreferrer" class="btn-primary" style="margin-top:0.5rem">Follow Our Journey →</a>
+        <div class="pillars">
+          <div class="pillar">🎯<b>Informative</b><small>Complex science, explained simply.</small></div>
+          <div class="pillar">📚<b>Accurate</b><small>Grounded in peer-reviewed research.</small></div>
+          <div class="pillar">💡<b>Relevant</b><small>Linked to real-world health.</small></div>
+        </div>
+        <a href="#community" class="btn btn-primary">Follow Our Journey →</a>
       </div>
-      <div class="about-visual">
+      <div class="about-visual reveal">
         <canvas id="mini-genome" width="300" height="300" aria-hidden="true"></canvas>
+        <span class="float-label a">ATCG · ATCG</span>
+        <span class="float-label b">3.2 Gb genome</span>
       </div>
     </div>
   </div>
@@ -559,41 +931,41 @@
     <div class="section-header reveal">
       <div class="section-label">// What we cover</div>
       <h2 class="section-title">Our <span class="hl">Topics</span></h2>
-      <p style="color:var(--muted);margin-top:0.5rem;font-size:1rem">Genomics made clear, one topic at a time</p>
+      <p class="section-sub">Genomics made clear, one topic at a time</p>
     </div>
-    <div class="topics-grid reveal">
+    <div class="topics-grid reveal-stagger reveal-group">
       <div class="topic-card">
-        <div class="topic-icon">🧬</div>
+        <div class="topic-head"><div class="topic-icon">🧬</div><span class="topic-num">01</span></div>
         <div class="topic-name">Genomics Basics</div>
         <p class="topic-desc">DNA, genes, chromosomes, and the human genome explained from first principles.</p>
         <span class="topic-tag">Fundamentals</span>
       </div>
       <div class="topic-card">
-        <div class="topic-icon">🏥</div>
+        <div class="topic-head"><div class="topic-icon">🏥</div><span class="topic-num">02</span></div>
         <div class="topic-name">Precision Medicine</div>
         <p class="topic-desc">How individual genetic blueprints are changing the way we diagnose and treat disease.</p>
         <span class="topic-tag">Healthcare</span>
       </div>
       <div class="topic-card">
-        <div class="topic-icon">✂️</div>
-        <div class="topic-name">CRISPR & Gene Editing</div>
+        <div class="topic-head"><div class="topic-icon">✂️</div><span class="topic-num">03</span></div>
+        <div class="topic-name">CRISPR &amp; Gene Editing</div>
         <p class="topic-desc">The science and ethics of rewriting the code of life — what's possible and what's next.</p>
         <span class="topic-tag">Cutting Edge</span>
       </div>
       <div class="topic-card">
-        <div class="topic-icon">💻</div>
+        <div class="topic-head"><div class="topic-icon">💻</div><span class="topic-num">04</span></div>
         <div class="topic-name">Bioinformatics</div>
         <p class="topic-desc">The tools and algorithms used to analyze massive biological datasets and sequences.</p>
-        <span class="topic-tag">Tech & Data</span>
+        <span class="topic-tag">Tech &amp; Data</span>
       </div>
       <div class="topic-card">
-        <div class="topic-icon">🗺️</div>
+        <div class="topic-head"><div class="topic-icon">🗺️</div><span class="topic-num">05</span></div>
         <div class="topic-name">Genome Mapping</div>
         <p class="topic-desc">From the Human Genome Project to modern sequencing — how we read the book of life.</p>
         <span class="topic-tag">Research</span>
       </div>
       <div class="topic-card">
-        <div class="topic-icon">🧫</div>
+        <div class="topic-head"><div class="topic-icon">🧫</div><span class="topic-num">06</span></div>
         <div class="topic-name">Epigenetics</div>
         <p class="topic-desc">How environment and lifestyle switch your genes on and off — without changing the code.</p>
         <span class="topic-tag">Science</span>
@@ -602,35 +974,92 @@
   </div>
 </section>
 
-<!-- INSTAGRAM CTA -->
-<section class="ig-section" id="posts">
+<!-- COMMUNITY: Instagram + WhatsApp Channel -->
+<section class="community-section" id="community">
   <div class="container">
-    <div class="ig-inner reveal">
-      <canvas class="ig-genome-deco" id="deco-canvas" width="280" height="280" aria-hidden="true"></canvas>
-      <div class="handle-tag">📸 @genomictalks</div>
-      <h2>Join Us on <span style="background:linear-gradient(135deg,#e1306c,#833ab4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Instagram</span></h2>
-      <p>Daily genomics content, quick explainers, oncology highlights, and behind-the-science stories. Science that's informative, accurate, and relevant — for everyone.</p>
-      <a href="https://instagram.com/genomictalks" target="_blank" rel="noopener noreferrer" class="btn-ig">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-        Follow @genomictalks
-      </a>
+    <div class="section-header reveal">
+      <div class="section-label">// Stay connected</div>
+      <h2 class="section-title">Join the <span class="hl">Community</span></h2>
+      <p class="section-sub">Pick your favourite place to learn genomics with us — or follow both.</p>
+    </div>
+    <div class="community-grid reveal-stagger reveal-group">
+      <div class="channel-card ig">
+        <canvas class="channel-deco deco-canvas" width="260" height="260" aria-hidden="true"></canvas>
+        <div class="channel-icon"><svg class="icon"><use href="#i-ig"/></svg></div>
+        <div class="handle-tag">📸 @genomictalks</div>
+        <h3>Follow on Instagram</h3>
+        <p>Visual explainers and carousels that make genomics easy to digest — science that's informative, accurate, and relevant.</p>
+        <ul>
+          <li>Carousel explainers</li>
+          <li>Oncology &amp; PGx highlights</li>
+          <li>Behind-the-science stories</li>
+        </ul>
+        <a href="https://instagram.com/genomictalks" target="_blank" rel="noopener noreferrer" class="btn btn-ig">
+          <svg class="icon"><use href="#i-ig"/></svg> Follow @genomictalks
+        </a>
+      </div>
+      <div class="channel-card wa">
+        <canvas class="channel-deco deco-canvas" width="260" height="260" aria-hidden="true"></canvas>
+        <div class="channel-icon"><svg class="icon"><use href="#i-wa"/></svg></div>
+        <div class="handle-tag">💬 WhatsApp Channel</div>
+        <h3>Join our WhatsApp Channel</h3>
+        <p>Get new posts and genomics updates delivered straight to your WhatsApp — no group chat noise, just content.</p>
+        <ul>
+          <li>Updates for every new post</li>
+          <li>Research news &amp; quick facts</li>
+          <li>Free, one tap to follow</li>
+        </ul>
+        <a href="https://whatsapp.com/channel/0029VbCMcSiFHWq4MvH1ys1F" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
+          <svg class="icon"><use href="#i-wa"/></svg> Join the Channel
+        </a>
+      </div>
     </div>
   </div>
 </section>
 
+<!-- Floating WhatsApp button (appears after scrolling past the hero) -->
+<a href="https://whatsapp.com/channel/0029VbCMcSiFHWq4MvH1ys1F" target="_blank" rel="noopener noreferrer" class="wa-float" id="wa-float" aria-label="Join our WhatsApp Channel">
+  <svg class="icon"><use href="#i-wa"/></svg><span class="label">Join Channel</span>
+</a>
+
 <!-- FOOTER -->
 <footer>
   <div class="container">
-    <div class="footer-logo">
-      <span style="font-size:1.3rem">🧬</span>
-      <span style="font-size:1rem;font-weight:900"><span style="color:#4fa3f7">Genomic</span><span style="color:#4ec9aa">Talks</span></span>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span>🧬</span>
+          <span><span style="color:#4fa3f7">Genomic</span><span style="color:#4ec9aa">Talks</span></span>
+        </div>
+        <p>An educational platform on genomics and its applications in healthcare. Bilingual: Indonesian &amp; English.</p>
+      </div>
+      <div class="footer-nav">
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#topics">Topics</a></li>
+            <li><a href="#community">Community</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Follow</h4>
+          <ul>
+            <li><a href="https://instagram.com/genomictalks" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-ig"/></svg>Instagram</a></li>
+            <li><a href="https://whatsapp.com/channel/0029VbCMcSiFHWq4MvH1ys1F" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-wa"/></svg>WhatsApp Channel</a></li>
+          </ul>
+        </div>
+      </div>
     </div>
-    <div class="footer-copy">© 2026 GenomicTalks · Hosted on GitHub Pages · "Decoding Genomes, Shaping Health"</div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> GenomicTalks</span>
+      <span>"Decoding Genomes, Shaping Health"</span>
+    </div>
   </div>
 </footer>
 
 <script>
-  // ── Genome spiral dot visualizer ──────────────────────────────────
+  // ── Genome spiral dot visualizer palette ──────────────────────────
   const COLORS = [
     '#1a73e8','#2baa8c','#4fa3f7','#4ec9aa',
     '#e1306c','#f4a53b','#7b5ea7','#e74c3c',
@@ -639,9 +1068,12 @@
     '#1558b0','#1e8a72','#c0392b','#d35400'
   ];
 
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasIO = 'IntersectionObserver' in window;
+
   // ── Scroll reveal (set up first so content shows even if drawing fails) ──
-  const revealEls = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
+  const revealEls = document.querySelectorAll('.reveal, .reveal-group');
+  if (hasIO) {
     const io = new IntersectionObserver((entries, obs) => {
       entries.forEach(e => {
         if (e.isIntersecting) {
@@ -655,8 +1087,55 @@
     revealEls.forEach(el => el.classList.add('visible'));
   }
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ── Nav: shrink on scroll, mobile menu, floating WhatsApp button ──
+  const nav = document.getElementById('nav');
+  const toggle = document.getElementById('nav-toggle');
+  const waFloat = document.getElementById('wa-float');
 
+  function onScroll() {
+    const y = window.scrollY;
+    nav.classList.toggle('scrolled', y > 20);
+    waFloat.classList.toggle('show', y > window.innerHeight * 0.7);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  toggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  document.querySelectorAll('#nav-links a').forEach(a =>
+    a.addEventListener('click', () => {
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    })
+  );
+
+  // Highlight the nav link of the section currently in view
+  if (hasIO) {
+    const links = document.querySelectorAll('#nav-links a');
+    const sectionIO = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['about', 'topics', 'community'].forEach(id => sectionIO.observe(document.getElementById(id)));
+  }
+
+  // ── DNA base strip (random sequence, duplicated for a seamless loop) ──
+  (function () {
+    const el = document.getElementById('base-strip');
+    if (!el) return;
+    let s = '';
+    for (let i = 0; i < 120; i++) s += 'ACGT'[Math.floor(Math.random() * 4)];
+    el.textContent = s + s;
+  })();
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ── Spiral drawing ──────────────────────────────────────────────
   function drawSpiral(canvas, size, animate) {
     if (!canvas || !canvas.getContext) return;
     canvas.width = size;
@@ -674,7 +1153,7 @@
       for (let ring = 1; ring <= maxRing; ring++) {
         const r = (ring / maxRing) * (size * 0.46);
         const dots = Math.round(6 + ring * 2.4);
-        const ds = Math.max(2, 7.5 - ring * 0.3);
+        const ds = Math.max(2, 7.5 - ring * 0.3) * (size / 300) ** 0.35;
         const spin = animate ? t * (ring % 2 === 0 ? 0.00035 : -0.00025) : 0;
         for (let d = 0; d < dots; d++) {
           const a = (d / dots) * Math.PI * 2 + spin;
@@ -699,7 +1178,7 @@
     function start() { if (!running) { running = true; rafId = requestAnimationFrame(frame); } }
     function stop()  { running = false; if (rafId) cancelAnimationFrame(rafId); rafId = null; }
 
-    if ('IntersectionObserver' in window) {
+    if (hasIO) {
       new IntersectionObserver(entries => {
         entries.forEach(e => e.isIntersecting ? start() : stop());
       }).observe(canvas);
@@ -709,13 +1188,11 @@
   }
 
   // Hero — large, animated
-  drawSpiral(document.getElementById('genome-canvas'), 700, true);
-
-  // About section — static
-  drawSpiral(document.getElementById('mini-genome'), 300, false);
-
-  // CTA deco — static
-  drawSpiral(document.getElementById('deco-canvas'), 280, false);
+  drawSpiral(document.getElementById('genome-canvas'), 720, true);
+  // About section — animated slowly while visible
+  drawSpiral(document.getElementById('mini-genome'), 300, true);
+  // Community card decorations — static
+  document.querySelectorAll('.deco-canvas').forEach(c => drawSpiral(c, 260, false));
 </script>
 </body>
 </html>
